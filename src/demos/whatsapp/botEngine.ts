@@ -39,6 +39,65 @@ export interface BotMessage {
   quickReplies?: QuickReply[];
 }
 
+// Knowledge base — intercepts questions about Capricorn Tours at any step
+export function checkFAQ(input: string): string | null {
+  const lower = input.toLowerCase().trim();
+
+  // Skip known quick-reply values so they aren't intercepted
+  const knownValues = [
+    'Book a Trip', 'View Fleet', 'Contact', 'confirm', 'change',
+    'confirm_vehicle', 'more_info', 'Airport Transfer', 'Peninsula Day Tour',
+    'Winelands Tour', 'City Tour', 'Corporate Event', 'Vehicle Hire', 'Custom Trip',
+    'Half Day', 'Full Day', 'Multi-Day',
+  ];
+  if (knownValues.some(v => input === v)) return null;
+
+  // Company overview
+  if (
+    (lower.includes('what') && (lower.includes('capricorn') || lower.includes('you do') || lower.includes('company') || lower.includes('business'))) ||
+    lower === 'about' || lower.startsWith('who are')
+  ) {
+    return `*About Capricorn Tours* 🚌\n\nWe are a Cape Town-based ground transport and tour operator. We specialise in:\n\n✈️ Airport transfers\n🏝️ Peninsula & Cape Point day tours\n🍷 Winelands tours (Franschhoek, Stellenbosch)\n🏢 Corporate & event transport\n🎒 Custom private charters\n🚗 Self-drive vehicle hire\n\nModern, fully licensed fleet — 1-pax VIP vehicles up to 52-seat coaches. Professional drivers. Available 24/7. 🙌\n\nAnything else you'd like to know?`;
+  }
+
+  // Services
+  if (lower.includes('service') || lower.includes('what do you offer') || lower.includes('what can you do') || lower.includes('do you do')) {
+    return `*Our Services* 🚌\n\n✈️ *Airport Transfers* — Cape Town International & all hotels\n🏝️ *Peninsula Day Tour* — Cape Point, Boulders Beach, Chapman's Peak\n🍷 *Winelands Tours* — Franschhoek & Stellenbosch\n🌆 *City Tours* — Table Mountain, Bo-Kaap, V&A Waterfront\n🏢 *Corporate & Event Transport* — conferences, functions, team builds\n🚗 *Vehicle Hire (Self-Drive)* — film crews, events, overflow\n🎒 *Custom Private Charters* — any route, any time\n\nAll trips include professional, licensed drivers. 🙌`;
+  }
+
+  // Fleet / vehicles
+  if (lower.includes('fleet') || lower.includes('vehicle') || (lower.includes('what') && lower.includes('car')) || lower.includes('minibus') || lower.includes('coach') || lower.includes('bus')) {
+    return `*Our Fleet* 🚌\n\n🚗 *BMW X3 M50* — VIP, 1–3 pax\n🚐 *Hyundai Staria* — 9 seats, small groups\n🚌 *Toyota Quantum 14-seater* — most popular transfer\n🚌 *Mercedes Sprinter 22* — mid-size groups & tours\n🚎 *Higer Coach 32-seater* — larger groups\n🚌 *Yutong Coach 38-seater* — school & tour groups\n🚍 *Irizar i6s 52-seater* — major events & charters\n\nAll air-conditioned, fully insured, PDP-licensed drivers. ✅`;
+  }
+
+  // Pricing
+  if (lower.includes('price') || lower.includes('cost') || lower.includes('how much') || lower.includes('rate') || lower.includes('charge') || lower.includes('fee') || lower.includes('afford')) {
+    return `*Approximate Pricing* 💰\n\n✈️ Airport Transfer: from *R850* (solo) to *R3,200+* (groups)\n🏝️ Peninsula Day Tour: *R1,800 – R4,500*\n🍷 Winelands Tour: *R1,800 – R4,500*\n🏢 Corporate / Hourly: from *R850/hour*\n🚗 Self-Drive Hire: from *R1,200* (half day)\n\nExact pricing depends on group size and vehicle. Start a booking below for an instant quote! 😊`;
+  }
+
+  // Contact
+  if (lower.includes('contact') || lower.includes('phone') || lower.includes('call') || lower.includes('email') || lower.includes('whatsapp number') || lower.includes('reach you')) {
+    return `📞 *Contact Capricorn Tours*\n\nMain: *081 741 6700*\nOffice: 066 267 8877\nEmergency: 060 974 0733\n\n📧 capricorn.tours1@gmail.com\n\nAvailable 24/7 for urgent bookings and emergencies! 🙌\n\nOr use this chat for an instant quote. 😊`;
+  }
+
+  // Areas covered
+  if (lower.includes('where') || lower.includes('area') || lower.includes('location') || lower.includes('based') || lower.includes('cover') || lower.includes('operate') || lower.includes('go to') || lower.includes('travel to')) {
+    return `📍 *Areas We Serve*\n\nBased in *Cape Town*, we operate across:\n\n🏙️ Cape Town CBD & City Bowl\n🌊 V&A Waterfront, Sea Point, Green Point\n✈️ Cape Town International Airport\n🏔️ Table Mountain & Signal Hill\n🦭 Cape Point & Boulders Beach\n🍷 Franschhoek, Stellenbosch, Paarl\n🏖️ False Bay & Simon's Town\n🌿 Constantia & Southern Suburbs\n\nLonger routes (Hermanus, Garden Route) — call *081 741 6700*. 🙌`;
+  }
+
+  // Availability / hours
+  if ((lower.includes('hour') || lower.includes('open') || lower.includes('available') || lower.includes('24/7') || lower.includes('night') || lower.includes('early morning'))) {
+    return `⏰ *Availability*\n\nCapricorn Tours operates *24/7* — including:\n\n🌙 Late-night airport arrivals\n🌅 Early morning departures (4am pickups available)\n📅 Weekends & public holidays\n🎄 Festive season\n\nFor urgent bookings, call *081 741 6700* directly. 📞\n\nThis bot is also available around the clock. 🤖`;
+  }
+
+  // About / experience / history
+  if (lower.includes('about') || lower.includes('experience') || lower.includes('how long') || lower.includes('licensed') || lower.includes('registered') || lower.includes('trust')) {
+    return `*About Capricorn Tours* 🌟\n\nA Cape Town-owned and operated transport company. We pride ourselves on:\n\n✅ Professional drivers with PDP certification\n✅ Modern, well-maintained fleet\n✅ 24/7 availability including public holidays\n✅ Transparent pricing — no surprises\n✅ Personal service, not an anonymous app\n\nFrom solo airport runs to full corporate event fleets — we handle it all. 🙌`;
+  }
+
+  return null;
+}
+
 export function getBotGreeting(): string {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
@@ -176,7 +235,7 @@ export function getBotResponseForStep(step: BotStep, userInput: string, _session
         };
       }
       return {
-        message: `*${userInput}* — great choice! 👍\n\nWhat date do you need transport?`,
+        message: `*${userInput}* — great choice! 👍\n\nWhat date do you need transport?\n\n_(Tap a button below or type a specific date, e.g. *15 April*)_`,
         nextStep: 'date',
       };
 

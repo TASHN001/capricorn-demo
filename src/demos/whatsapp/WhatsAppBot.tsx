@@ -4,6 +4,7 @@ import {
   getBotGreeting,
   getQuickRepliesForStep,
   getBotResponseForStep,
+  checkFAQ,
   type BookingSession,
 } from './botEngine';
 import { suggestVehicle, generateBookingRef } from './vehicleLogic';
@@ -253,6 +254,13 @@ export function WhatsAppBot() {
 
     const currentStep = session.step;
 
+    // FAQ interceptor — answer questions about Capricorn Tours without advancing the booking step
+    const faqAnswer = checkFAQ(userValue);
+    if (faqAnswer) {
+      addBotMessage(faqAnswer, getQuickRepliesForStep(currentStep, session));
+      return;
+    }
+
     // Update session based on step
     let updatedSession = { ...session };
     switch (currentStep) {
@@ -433,16 +441,23 @@ export function WhatsAppBot() {
 
       {/* Quick Replies */}
       {currentReplies.length > 0 && (
-        <div className="bg-white border-t border-gray-100 px-3 py-2 flex flex-wrap gap-2 flex-shrink-0">
-          {currentReplies.map(reply => (
-            <button
-              key={reply.value}
-              onClick={() => handleUserInput(reply.label, reply.value)}
-              className="bg-white text-[#075E54] border border-[#25D366] px-3 py-1.5 rounded-full text-sm font-medium hover:bg-green-50 transition-colors"
-            >
-              {reply.label}
-            </button>
-          ))}
+        <div className="bg-white border-t border-gray-100 px-3 py-2 flex-shrink-0">
+          <div className="flex flex-wrap gap-2">
+            {currentReplies.map(reply => (
+              <button
+                key={reply.value}
+                onClick={() => handleUserInput(reply.label, reply.value)}
+                className="bg-white text-[#075E54] border border-[#25D366] px-3 py-1.5 rounded-full text-sm font-medium hover:bg-green-50 transition-colors"
+              >
+                {reply.label}
+              </button>
+            ))}
+          </div>
+          {session.step === 'date' && (
+            <div className="text-xs text-gray-400 mt-1.5 text-center">
+              or type a specific date below, e.g. <em>15 April</em>
+            </div>
+          )}
         </div>
       )}
 
